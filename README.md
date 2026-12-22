@@ -1,15 +1,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blueviolet.svg)](https://opensource.org/license/mit)
-[![Release Version](https://img.shields.io/github/v/tag/mi5hmash/MandarinJuice?label=Version)](https://github.com/mi5hmash/MandarinJuice/releases/latest)
+[![Release Version](https://img.shields.io/github/v/tag/Eshanatnight/OrangeJuice?label=Version)](https://github.com/Eshanatnight/OrangeJuice/releases/latest)
 [![Visual Studio 2026](https://custom-icon-badges.demolab.com/badge/Visual%20Studio%202026-F0ECF8.svg?&logo=visual-studio-26)](https://visualstudio.microsoft.com/)
 [![.NET10](https://img.shields.io/badge/.NET%2010-512BD4?logo=dotnet&logoColor=fff)](#)
-[![Total Downloads](https://img.shields.io/github/downloads/mi5hmash/MandarinJuice/total?style=flat&label=Downloads&color=teal)](#)
+[![Total Downloads](https://img.shields.io/github/downloads/Eshanatnight/OrangeJuice/total?style=flat&label=Downloads&color=teal)](#)
 
 
 
 > [!IMPORTANT]
 > **This software is free and open source. If someone asks you to pay for it, it's likely a scam.**
 
-# 🍊 MandarinJuice - What is it :interrobang:
+# 🍊 OrangeJuice - What is it :interrobang:
 This application can **decrypt and encrypt SaveData files** from various games running on RE Engine. It can also **re-sign these SaveData files** with your own SteamID to **use anyone’s SaveData on your Steam Account**.
 
 ## Supported game titles
@@ -49,7 +49,7 @@ You’ve been warned. Now that you fully understand the possible consequences, y
 
 On Windows, you can use either the CLI or the GUI version, but in this chapter I’ll describe the latter.
 
-<img src="https://github.com/mi5hmash/MandarinJuice/blob/main/.resources/images/MainWindow-v1.png" alt="MainWindow-v1"/>
+<img src="https://github.com/Eshanatnight/OrangeJuice/blob/main/.resources/images/MainWindow-v1.png" alt="MainWindow-v1"/>
 
 #### 1. Selecting the Game Profile
 Game Profile is a configuration file that stores the settings for a specific game.
@@ -72,10 +72,10 @@ One way to find it is by using the SteamDB calculator at [steamdb.info](https://
 If you want to re‑sign your SaveData file/s so it works on another Steam account, select the Game Profile **(1)** corresponding to the game from which the save file comes. Once you have it selected, type the User ID of the account that originally created that SaveData file/s into the TextBox **(5)**. Then enter the User ID of the account that should be allowed to use that SaveData file/s into the TextBox **(7)**. Finally, press the **"Re-sign All"** button **(11)**.
 
 > [!NOTE]
-> The re‑signed files will be placed in a newly created folder within the ***"MandarinJuice/_OUTPUT/"*** folder.
+> The re‑signed files will be placed in a newly created folder within the ***"OrangeJuice/_OUTPUT/"*** folder.
 
 #### 5. Accessing modified files
-Modified files are being placed in a newly created folder within the ***"MandarinJuice/_OUTPUT/"*** folder. You may open this directory in a new File Explorer window by pressing the button **(12)**.
+Modified files are being placed in a newly created folder within the ***"OrangeJuice/_OUTPUT/"*** folder. You may open this directory in a new File Explorer window by pressing the button **(12)**.
 
 > [!NOTE]
 > After you locate the modified files, you can copy them into your save‑game folder.
@@ -111,7 +111,7 @@ Button **(14)** uses a brute‑force approach to find the correct UserID for sou
 ## [CLI] - 🪟 Windows | 🐧 Linux | 🍎 macOS
 
 ```plaintext
-Usage: .\mandarin-juice-cli.exe -m <mode> [options]
+Usage: .\orange-juice-cli.exe -m <mode> [options]
 
 Modes:
   -m d  Decrypt SaveData files
@@ -132,26 +132,26 @@ Options:
 ### Examples
 #### Decrypt
 ```bash
-.\mandarin-juice-cli.exe -m d -g ".\game_profile.bin" -p ".\InputDirectory" -u 76561197960265729
+.\orange-juice-cli.exe -m d -g ".\game_profile.bin" -p ".\InputDirectory" -u 76561197960265729
 ```
 #### Encrypt
 ```bash
-.\mandarin-juice-cli.exe -m e -g ".\game_profile.bin" -p ".\InputDirectory" -u 76561197960265730
+.\orange-juice-cli.exe -m e -g ".\game_profile.bin" -p ".\InputDirectory" -u 76561197960265730
 ```
 #### Re-sign
 ```bash
-.\mandarin-juice-cli.exe -m r -g ".\game_profile.bin" -p ".\InputDirectory" -uI 76561197960265729 -uO 76561197960265730
+.\orange-juice-cli.exe -m r -g ".\game_profile.bin" -p ".\InputDirectory" -uI 76561197960265729 -uO 76561197960265730
 ```
 #### Bruteforce
 ```bash
-.\mandarin-juice-cli.exe -m b -g ".\game_profile.bin" -p ".\InputDirectory"
+.\orange-juice-cli.exe -m b -g ".\game_profile.bin" -p ".\InputDirectory"
 ```
 
 > [!NOTE]
-> Modified files are being placed in a newly created folder within the ***"MandarinJuice/_OUTPUT/"*** folder.
+> Modified files are being placed in a newly created folder within the ***"OrangeJuice/_OUTPUT/"*** folder.
 
 # :fire: Issues
-All the problems I've encountered during my tests have been fixed on the go. If you find any other issues (which I hope you won't) feel free to report them [there](https://github.com/mi5hmash/MandarinJuice/issues).
+All the problems I've encountered during my tests have been fixed on the go. If you find any other issues (which I hope you won't) feel free to report them [there](https://github.com/Eshanatnight/OrangeJuice/issues).
 
 > [!TIP]
 > This application creates a log file that may be helpful in troubleshooting.

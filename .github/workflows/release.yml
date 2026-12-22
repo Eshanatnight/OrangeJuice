@@ -1,0 +1,157 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract version from CMakeLists.txt
+        id: version
+        shell: bash
+        run: |
+          raw_version="$(python3 -c '
+          import pathlib, re
+          text = pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")
+          m = re.search(r"project\s*\([^)]*\bVERSION\s+([0-9]+(?:\.[0-9]+)*)", text, re.S)
+          if not m:
+              raise SystemExit("Could not find project VERSION in CMakeLists.txt")
+          parts = m.group(1).split(".")
+          if len(parts) == 4 and parts[3] == "0":
+              parts = parts[:3]
+          print(".".join(parts))
+          ')"
+          echo "version=${raw_version}" >> "${GITHUB_OUTPUT}"
+          echo "tag=v${raw_version}" >> "${GITHUB_OUTPUT}"
+          echo "Detected version: ${raw_version} (tag: v${raw_version})"
+
+  build:
+    name: Build (${{ matrix.platform }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64
+          - os: windows-latest
+            platform: windows-x64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            pkg-config \
+            libgtk-3-dev \
+            libgl1-mesa-dev \
+            libx11-dev \
+            libxrandr-dev \
+            libxinerama-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libwayland-dev \
+            libwayland-bin \
+            wayland-protocols \
+            libxkbcommon-dev
+
+      - name: Setup MSVC developer environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure CMake (release preset)
+        run: cmake --preset release
+
+      - name: Build CLI, GUI, GameProfile Editor, and tests
+        run: cmake --build --preset release --target orange_juice_cli orange_juice_gui game_profile_editor orange_juice_tests
+
+      - name: Run unit tests
+        run: ctest --preset release --output-on-failure
+
+      - name: Package artifacts (Linux)
+        id: package_linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          pkg_name="OrangeJuice-${{ matrix.platform }}"
+          archive_name="OrangeJuice-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}.tar.gz"
+          mkdir -p "dist/${pkg_name}"
+          cp "build/release/orange_juice_cli" \
+             "build/release/orange_juice_gui" \
+             "build/release/game_profile_editor" \
+             "LICENSE" \
+             "README.md" \
+             "dist/${pkg_name}/"
+          cp -r "build/release/assets" "dist/${pkg_name}/assets"
+          tar -czf "${archive_name}" -C dist "${pkg_name}"
+          echo "archive=${archive_name}" >> "${GITHUB_OUTPUT}"
+
+      - name: Package artifacts (Windows)
+        id: package_windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $pkgName = "OrangeJuice-${{ matrix.platform }}"
+          $archiveName = "OrangeJuice-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}.zip"
+          New-Item -ItemType Directory -Force -Path "dist/$pkgName" | Out-Null
+          Copy-Item `
+            "build/release/orange_juice_cli.exe",
+            "build/release/orange_juice_gui.exe",
+            "build/release/game_profile_editor.exe",
+            "LICENSE",
+            "README.md" `
+            -Destination "dist/$pkgName/"
+          Copy-Item "build/release/assets" -Destination "dist/$pkgName/assets" -Recurse
+          Compress-Archive -Path "dist/$pkgName" -DestinationPath $archiveName -Force
+          "archive=$archiveName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload release asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}
+          path: ${{ runner.os == 'Windows' && steps.package_windows.outputs.archive || steps.package_linux.outputs.archive }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: release-*
+          merge-multiple: true
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          name: OrangeJuice ${{ needs.prepare.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: artifacts/*

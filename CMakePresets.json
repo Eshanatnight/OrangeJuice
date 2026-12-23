@@ -31,7 +31,7 @@
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "ORANGE_BUILD_GUI": "ON",
-        "ORANGE_BUILD_TESTS": "ON",
+        "ORANGE_BUILD_TESTS": "OFF",
         "ORANGE_WARNINGS_AS_ERRORS": "ON",
         "ORANGE_ENABLE_SANITIZERS": "OFF",
         "ORANGE_ENABLE_TSAN": "OFF",

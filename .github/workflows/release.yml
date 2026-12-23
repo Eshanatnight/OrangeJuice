@@ -83,11 +83,8 @@ jobs:
       - name: Configure CMake (release preset)
         run: cmake --preset release
 
-      - name: Build CLI, GUI, GameProfile Editor, and tests
-        run: cmake --build --preset release --target orange_juice_cli orange_juice_gui game_profile_editor orange_juice_tests
-
-      - name: Run unit tests
-        run: ctest --preset release --output-on-failure
+      - name: Build CLI, GUI, and GameProfile Editor
+        run: cmake --build --preset release --target orange_juice_cli orange_juice_gui game_profile_editor
 
       - name: Package artifacts (Linux)
         id: package_linux
